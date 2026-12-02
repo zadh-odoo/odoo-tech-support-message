@@ -73,6 +73,25 @@ function findEditorNear(element) {
         || document.querySelector('.wysiwyg-local-overlay [contenteditable="true"]');
 }
 
+// Odoo 20.0 dropped Font Awesome for Material Symbols (`<i class="oi" data-icon="name">`),
+// so `fa fa-*` icons render blank there. Older versions still need the `fa` markup.
+function pageUsesMaterialSymbols() {
+    const probe = document.createElement('i');
+    probe.className = 'oi';
+    probe.style.position = 'absolute';
+    probe.style.visibility = 'hidden';
+    document.body.appendChild(probe);
+    const fontFamily = getComputedStyle(probe).fontFamily;
+    probe.remove();
+    return fontFamily.includes('Material Symbols');
+}
+
+function iconHtml(faIcon, materialIcon) {
+    return pageUsesMaterialSymbols()
+        ? `<i class="oi oi-fw" data-icon="${materialIcon}"></i>`
+        : `<i class="fa ${faIcon} fa-fw"></i>`;
+}
+
 function addTranslateButton() {
     const quickActions = document.querySelector('.o-mail-Composer-quickActions');
     if (!quickActions) return;
@@ -85,7 +104,7 @@ function addTranslateButton() {
         translateButton.className = 'tech-support-translate-btn o-mail-ActionList-button btn btn-group-item position-relative o-inline btn-secondary d-flex align-items-center border-0 rounded-circle';
         translateButton.setAttribute('aria-label', 'Translate Message');
         translateButton.setAttribute('title', 'Translate Message');
-        translateButton.innerHTML = `<i class="fa fa-language fa-fw"></i>`;
+        translateButton.innerHTML = iconHtml('fa-language', 'translate');
         translateButton.style.width = '32px';
         translateButton.style.height = '32px';
         translateButton.style.marginLeft = '3px';
@@ -531,7 +550,7 @@ function addAIRewriteButton() {
     button.className = 'tech-support-ai-btn o-mail-ActionList-button btn btn-group-item position-relative o-inline btn-secondary d-flex align-items-center border-0 rounded-circle';
     button.setAttribute('aria-label', 'AI Rewrite Message');
     button.setAttribute('title', 'AI Rewrite Message');
-    button.innerHTML = `<i class="fa fa-magic fa-fw"></i>`;
+    button.innerHTML = iconHtml('fa-magic', 'wand_stars');
     button.style.width = '32px';
     button.style.height = '32px';
     button.style.marginLeft = '3px';
@@ -561,13 +580,13 @@ function addAIRewriteButton() {
     actionList.appendChild(button);
 }
 
-function createFooterButton(className, icon, label) {
+function createFooterButton(className, faIcon, materialIcon, label) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = className + ' btn btn-light d-flex align-items-center justify-content-center';
     btn.setAttribute('aria-label', label);
     btn.setAttribute('title', label);
-    btn.innerHTML = `<i class="fa ${icon} fa-fw"></i>`;
+    btn.innerHTML = iconHtml(faIcon, materialIcon);
     btn.style.cursor = 'pointer';
     return btn;
 }
@@ -600,6 +619,7 @@ function addModalFooterButtons() {
             const translateBtn = createFooterButton(
                 'tech-support-translate-btn',
                 'fa-language',
+                'translate',
                 'Translate Message'
             );
             translateBtn.addEventListener('click', (event) => {
@@ -615,6 +635,7 @@ function addModalFooterButtons() {
             const aiBtn = createFooterButton(
                 'tech-support-ai-btn',
                 'fa-magic',
+                'wand_stars',
                 'Rewrite'
             );
             aiBtn.addEventListener('click', async (event) => {
